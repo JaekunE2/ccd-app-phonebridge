@@ -89,7 +89,8 @@ module.exports = function phonebridgePlugin(api) {
       try {
         if (p === R && req.method === 'GET') { const c = cfg(); send(res, 200, { devices: store.all().map(redact), default: store.defaultId(), settings: c, mcpPath }); return true; }
         if (req.method !== 'POST') { send(res, 405, { error: 'use POST' }); return true; }
-        const b = body || {};
+        // The hub passes the body as a lazy body(req) reader function; treat a plain object too (tests).
+        const b = (typeof body === 'function' ? await body(req) : body) || {};
 
         if (p === `${R}/connect`) {
           const ip = clean(b.ip, 60); if (!ip) return fail(Object.assign(new Error('ip required'), { code: 400 }));

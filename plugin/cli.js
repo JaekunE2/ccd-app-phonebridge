@@ -58,5 +58,7 @@ module.exports = function cli(ctx) {
 
     die('ccd phonebridge ls | connect | rm | default | register-mcp | screenshot | info | ui | apps | tap | swipe | longpress | text | key | launch | open');
   }
-  return run();
+  // Return the command map; do NOT call run() at load. The hub requires every plugin cli.js on each
+  // ccd invocation, so running at load time would hijack all commands (read/send/gpu run …).
+  return { commands: { phonebridge: run } };
 };
