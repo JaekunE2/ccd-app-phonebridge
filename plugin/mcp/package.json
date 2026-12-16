@@ -1,0 +1,9 @@
+{
+  "name": "phone-control-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "phone-control MCP stdio server for the PhoneBridge hub app (drives an Android phone via the PhoneBridge on-phone API). No dependencies.",
+  "main": "server.js",
+  "bin": { "phone-control-mcp": "server.js" },
+  "license": "MIT"
+}

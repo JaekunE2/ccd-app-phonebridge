@@ -1,0 +1,47 @@
+{
+  "id": "phonebridge",
+  "name": "PhoneBridge",
+  "description": "Connect an Android phone running the PhoneBridge on-phone app (control API over AccessibilityService + MediaProjection) to the hub with one click, see its live screen, drive it (tap/swipe/text/key/launch), and register a phone-control MCP server for Claude/Codex/Antigravity. The phone address and token stay on this PC; nothing is exposed to the internet.",
+  "apiVersion": 1,
+  "server": "server.js",
+  "cli": "cli.js",
+  "scripts": [
+    "ui.js"
+  ],
+  "valueFlags": [
+    "ip",
+    "port",
+    "token",
+    "label",
+    "id",
+    "device",
+    "name",
+    "client",
+    "out",
+    "x",
+    "y",
+    "x1",
+    "y1",
+    "x2",
+    "y2",
+    "ms",
+    "text",
+    "key",
+    "pkg",
+    "url"
+  ],
+  "help": [
+    "  phonebridge [ls] | connect --ip A --port 18080 --token T [--label L] [--id ID] | rm <id> | default <id> | info [id] | ui [id] | screenshot [id] [--out F] | tap [id] --x N --y N | swipe [id] --x1 --y1 --x2 --y2 [--ms] | longpress [id] --x --y [--ms] | text [id] --text S | key [id] --key back|home|recents|enter|del | apps [id] | launch [id] --pkg P | open [id] --url U | register-mcp [--device ID] [--name N] [--client all|claude|codex|agy]   control an Android phone via PhoneBridge (plugin phonebridge)"
+  ],
+  "routes": [
+    "GET  /api/plugins/phonebridge                 devices (token redacted) + default + settings + mcp hint",
+    "POST /api/plugins/phonebridge/connect         { ip, port?, token, label?, id? }  validates via /api/health, stores the device",
+    "POST /api/plugins/phonebridge/remove          { id }",
+    "POST /api/plugins/phonebridge/default         { id }",
+    "POST /api/plugins/phonebridge/register-mcp    { device?, name?, client? }  writes a phone-control MCP server into Claude/Codex/Antigravity",
+    "ALL  /api/plugins/phonebridge/dev/<id>/api/…  logged-in reverse proxy to the phone's control API (X-Agent-Token injected): screen.png, info, ui, tap, swipe, longpress, text, key, apps, launch, open"
+  ],
+  "requires": {
+    "ccd": ">=1.0.0"
+  }
+}
