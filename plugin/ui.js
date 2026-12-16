@@ -19,12 +19,13 @@
 
 let pbSel = null;        // selected device id
 let pbTimer = null;      // live-screen refresh timer
+let pbCache = { count: 0, devices: [], default: '', settings: {} };
 
-function pbData() { return (window.state && state.phonebridge) || { count: 0, devices: [], default: '' }; }
+function pbData() { return pbCache; }
 function pbEsc(s) { return String(s ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c])); }
 
 async function pbPost(path, body) {
-  try { const r = await api(path, body); if (r && r.error) { toast(r.error, 4000); return null; } return r; }
+  try { const r = await api(path, { method: 'POST', body }); if (r && r.error) { toast(r.error, 4000); return null; } return r; }
   catch (e) { toast(String(e && e.message || e), 4000); return null; }
 }
 
@@ -70,10 +71,16 @@ function pbAfterRender() {
   if (img) { pbRefreshScreen(); pbTimer = setInterval(pbRefreshScreen, 2500); }
 }
 
-function viewPhonebridge() {
-  const data = pbData();
+async function viewPhonebridge() {
+  const v = document.getElementById('view');
+  if (!v) return;
+  if (!document.getElementById('pbView')) v.innerHTML = '<div class="muted" style="padding:20px">불러오는 중…</div>';
+  let data;
+  try { data = await api('/api/plugins/phonebridge'); if (data && data.error) throw new Error(data.error); }
+  catch (e) { v.innerHTML = `<div class="err" style="padding:16px">⚠ 기기 목록을 불러오지 못했습니다: ${pbEsc((e && e.message) || e)}</div>`; return; }
+  pbCache = { count: (data.devices || []).length, devices: data.devices || [], default: data.default || '', settings: data.settings || {} };
   const cur = pbSel || data.default;
-  const port = (window.state && state.phonebridge && state.phonebridge.settings && state.phonebridge.settings.port) || 18080;
+  const port = (data.settings && data.settings.port) || 18080;
   const devs = data.devices.map((d) => `<div class="pb-dev ${d.id === cur ? 'sel' : ''}">
       <span class="nm" style="cursor:pointer" onclick="pbPick('${pbEsc(d.id)}')">${d.id === data.default ? '★ ' : ''}${pbEsc(d.label)}</span>
       <span class="tg">${pbEsc(d.target)} ${d.hasToken ? '🔑' : '⚠ 토큰없음'}</span>
@@ -93,9 +100,7 @@ function viewPhonebridge() {
         <div class="muted">화면을 클릭하면 그 지점을 탭합니다. 한글 입력은 폰에 ADBKeyBoard가 필요할 수 있습니다.</div>
       </div></div>` : '';
 
-  setTimeout(pbAfterRender, 0);
-
-  return `<div id="pbView">
+  v.innerHTML = `<div id="pbView">
     <h2>📱 폰 연결</h2>
     <div class="muted">폰에 <code>PhoneBridge</code> 앱을 실행하고, 표시된 주소(<code>폰ip:${port}</code>)와 토큰을 아래에 넣어 연결하세요. 주소·토큰은 이 PC에만 저장되고 외부에 공개되지 않습니다.</div>
     <div class="pb-row" style="margin:10px 0">
@@ -113,6 +118,7 @@ function viewPhonebridge() {
     </div>
     ${screen}
   </div>`;
+  pbAfterRender();
 }
 
 HubPlugins.register({

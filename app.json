@@ -1,7 +1,7 @@
 {
   "id": "phonebridge",
   "name": "PhoneBridge",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Drive an Android phone from the hub — no ADB, no PC, no root. The PhoneBridge on-phone app serves a control API (screen capture + tap/swipe/text/key/launch) over AccessibilityService and MediaProjection; this hub app connects to it with one click and lets any agent control the phone over MCP. In 📱 폰 연결 paste the phone's address and token (shown in the PhoneBridge app), press 연결, and a live screen with tap/swipe/keys appears. Press MCP 등록 and a `phone-control` MCP server is added to Claude, Codex and Antigravity, so an agent can call screenshot, tap, swipe, text, key, launch and open as tools. The phone's address and token stay on this PC; nothing is exposed to the internet.",
   "usage": "1. Install the PhoneBridge app on the phone (APK: github.com/JaekunE2/phonebridge), start a session, and note the address (phone-ip:18080) and the access token.\n2. Install this app and restart the hub: a 📱 폰 연결 entry appears in the sidebar.\n3. In 📱 폰 연결 paste the phone address and token, press 연결 (연결 checks /api/health). The phone's live screen and controls appear.\n4. Press MCP 등록 (or run `ccd phonebridge register-mcp`): a `phone-control` MCP server is added to Claude/Codex/Antigravity for the connected phone. Restart the agent CLI to pick it up.\n5. From a session use the tools (screenshot/tap/swipe/text/key/apps/launch/open), or drive the phone from the 📱 view.",
   "purpose": "Give agents and the hub a one-click, MCP-ready way to see and control a real Android phone through the PhoneBridge on-phone app, without ADB, a tethered PC, or exposing any port to the internet.",
